@@ -26,3 +26,9 @@ lto = "fat"
 codegen-units = 1
 strip = true
 panic = "unwind"
+
+# Line tables instead of full debug info make every dev build and test binary smaller. They
+# keep file:line in backtraces and line breakpoints; only inspecting locals in a debugger is
+# lost. `cargo test` inherits this profile.
+[profile.dev]
+debug = "line-tables-only"
