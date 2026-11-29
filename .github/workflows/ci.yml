@@ -52,8 +52,8 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # The check flag matters here: without it the fixtures test rewrites the generated files
-      # instead of failing when they're out of date.
-      - run: cargo test --workspace --locked
+      # instead of failing when they're out of date. --no-fail-fast: one run names every failure.
+      - run: cargo test --workspace --locked --no-fail-fast
         env:
           AIRBOSS_FIXTURES_CHECK: "1"
 
