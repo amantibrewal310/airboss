@@ -13,5 +13,6 @@ Only the latest release is supported.
 From 0.1.0-alpha.4, Airboss updates itself. Each update archive is signed with an updater key
 (minisign, through Tauri's updater) whose public half is built into the app, and the app
 refuses a download whose signature doesn't match, whatever the manifest says. The private key
-never leaves the maintainer's Mac and isn't in this repository. The manifest is
-`updates/latest.json` on `main`, and the archives are this repo's GitHub release assets.
+isn't in this repository. The maintainer keeps it, and the release workflow reads a copy from a
+GitHub Actions secret that only runs from `main` can use. The manifest is `updates/latest.json`
+on `main`, and the archives are this repo's GitHub release assets.

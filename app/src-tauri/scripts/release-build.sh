@@ -2,8 +2,10 @@
 # Builds a release: the .dmg for new installs and the signed update for installed apps
 # (SPEC-updates), then checks them. Run from anywhere: sh app/src-tauri/scripts/release-build.sh
 #
-# The updater's private key is ~/.tauri/airboss-updater.key (or $AIRBOSS_UPDATER_KEY) and its
-# password the login keychain item "airboss-updater-key". Neither is ever in the repo.
+# The updater's private key is ~/.tauri/airboss-updater.key (or the file $AIRBOSS_UPDATER_KEY
+# names) and its password $AIRBOSS_UPDATER_KEY_PASSWORD or, when that's unset, the login
+# keychain item "airboss-updater-key". The Release workflow sets both variables from its
+# secrets. Neither the key nor the password is ever in the repo.
 #
 # Leaves in target/release/bundle/release/ the four files a GitHub release carries:
 #   Airboss_<version>_aarch64.dmg, its .sha256, and Airboss_<version>_aarch64.app.tar.gz(.sig)
@@ -20,7 +22,9 @@ endpoint=https://raw.githubusercontent.com/amantibrewal310/airboss/main/updates/
 
 key=${AIRBOSS_UPDATER_KEY:-$HOME/.tauri/airboss-updater.key}
 [ -f "$key" ] || fail "no updater key at $key"
-password=$(security find-generic-password -s airboss-updater-key -w 2>/dev/null) ||
+password=${AIRBOSS_UPDATER_KEY_PASSWORD:-}
+unset AIRBOSS_UPDATER_KEY_PASSWORD
+[ -n "$password" ] || password=$(security find-generic-password -s airboss-updater-key -w 2>/dev/null) ||
   fail "no keychain item airboss-updater-key with the key's password"
 
 version=$(cd "$root/app" && node -p "require('./package.json').version")
@@ -83,6 +87,6 @@ echo
 echo "Ready in $out:"
 ls -l "$out"
 echo
-echo "Next: tag v$version, publish the GitHub pre-release with those four files, then"
-echo "  node app/src-tauri/scripts/update-manifest.mjs $version"
-echo "and commit updates/latest.json to main."
+echo "The Release workflow publishes these. By hand, on the release's commit:"
+echo "  sh app/src-tauri/scripts/publish-release.sh $version $out"
+echo "  sh app/src-tauri/scripts/publish-update.sh $version $(git -C "$root" rev-parse HEAD)"

@@ -39,7 +39,7 @@ pnpm tauri dev         # the real app, built in debug
 
 ## Check it
 
-Run all of these before every commit. They're what "done" means here.
+Run all of these before every commit. They're what "done" means here. GitHub Actions runs them again on every pull request and push to `main` ([ci.yml](.github/workflows/ci.yml)), except the screenshot comparison and the 60 fps measurement: those two only run on your Mac, with `pnpm test:e2e`.
 
 ```sh
 # Rust, from the repo root
@@ -118,16 +118,48 @@ A small fix doesn't need a new spec, but it still starts with a failing test.
 
 Versions follow [Semantic Versioning](https://semver.org). Alphas are `0.1.0-alpha.N`, with macOS build number `N`; the build number only ever goes up.
 
+A new version releases itself when it reaches `main`:
+
 1. Set the version:
-   - `version` under `[workspace.package]` in the root `Cargo.toml`. Every crate inherits it, so `airboss --version`, the MCP server and Help › Report a Problem… report it.
+   - `version` under `[workspace.package]` in the root `Cargo.toml`. Every crate inherits it, so `airboss --version`, the MCP server and Help › Report a Problem… report it. Run `cargo check` so `Cargo.lock` follows.
    - `version` in `app/src-tauri/tauri.conf.json` and `app/package.json`, the same string.
    - `bundle.macOS.bundleVersion` in `tauri.conf.json`: the build number.
    - `CFBundleShortVersionString` in `app/src-tauri/Info.plist`, only when the three numbers change. Apple allows only three numbers there, so it's `0.1.0` for every `0.1.0-alpha.N`. About Airboss shows the full version.
-2. Move [Unreleased] in `CHANGELOG.md` to a section for the new version, dated, and add its compare link at the bottom.
-3. Run every check above. `cargo test -p airboss-app --test version` fails if any of step 1 or 2 disagrees.
-4. Build with `sh app/src-tauri/scripts/release-build.sh`. It needs the updater's private key, `~/.tauri/airboss-updater.key`, and its password in the login keychain item `airboss-updater-key` ([SPEC-updates](SPEC-updates.md)); neither is in the repo. It builds the `.dmg` and the signed update archive, checks the app's signature, its Info.plist versions and the bundled CLI's version, and leaves the four release files in `target/release/bundle/release/`.
-5. Tag `vX.Y.Z-alpha.N` (annotated: `git tag -a`), push the tag, and publish a pre-release with those four files: `gh release create vX.Y.Z-alpha.N --prerelease --notes-file … target/release/bundle/release/*`. The notes start from the changelog's section.
-6. Only then, publish the update: `node app/src-tauri/scripts/update-manifest.mjs X.Y.Z-alpha.N` writes `updates/latest.json` (it refuses until the release's archive downloads), and committing it to `main` is what tells installed apps. To hold an update back, don't commit it.
+2. Move [Unreleased] in `CHANGELOG.md` to a section for the new version, dated, and add its compare link at the bottom. That section becomes the release notes.
+3. Run every check above, and [app/QA.md](app/QA.md) on a release build. `cargo test -p airboss-app --test version` fails if any of step 1 or 2 disagrees.
+4. Merge to `main`.
+
+The [Release workflow](.github/workflows/release.yml) then:
+
+1. runs the checks again;
+2. builds with `app/src-tauri/scripts/release-build.sh`, which makes the `.dmg` and the signed update archive and checks the app's signature, its Info.plist versions, the bundled CLI's version and the update's signature;
+3. tags `vX.Y.Z-alpha.N` and publishes the GitHub release with those four files (`publish-release.sh`), as a pre-release when the version has a suffix;
+4. writes `updates/latest.json` and commits it to `main` (`publish-update.sh`), which is what tells installed apps.
+
+A version that already has its tag is never released again. If a run fails, fix the cause and use **Re-run failed jobs**. If the fix needs a commit and the tag doesn't exist yet, merge it and start the workflow from the Actions tab (**Run workflow**).
+
+### Setting it up, once
+
+The workflow signs with the updater's private key ([SPEC-updates](SPEC-updates.md)), which it reads from two secrets of the `release` environment.
+
+1. In the repo's **Settings › Environments**, create `release` and, under **Deployment branches and tags**, allow only `main`. No other branch's workflow can then read the secrets.
+2. On the Mac that has the key:
+
+   ```sh
+   gh secret set AIRBOSS_UPDATER_KEY --env release < ~/.tauri/airboss-updater.key
+   security find-generic-password -s airboss-updater-key -w | tr -d '\n' |
+     gh secret set AIRBOSS_UPDATER_KEY_PASSWORD --env release
+   ```
+
+3. Keep your own copy of the key and password. GitHub never shows a secret again.
+
+**To hold updates back**, create an `updates` environment with yourself as a required reviewer. The release is then published and installable, and installed apps hear of it only when you approve the last job. Later releases wait in line until you approve or reject it. Without a reviewer, updates go out straight away.
+
+The last job pushes to `main`, so a branch rule added to `main` has to let GitHub Actions through.
+
+### By hand
+
+If Actions is down, on the Mac with the key, from the release's commit on `main`: `sh app/src-tauri/scripts/release-build.sh`, then the two publishing commands it prints.
 
 ## Reporting a problem
 

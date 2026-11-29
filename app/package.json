@@ -4,6 +4,7 @@
   "version": "0.1.0-alpha.7",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@11.28.13",
   "engines": {
     "node": ">=24"
   },
