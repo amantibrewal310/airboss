@@ -517,6 +517,9 @@ fn recorded_reads_and_scripted_writes() {
         serde_json::from_str(&std::fs::read_to_string(&script_path).unwrap()).unwrap();
     let mut script = Vec::new();
     for step in steps {
+        // Each write gets its own millisecond: two in the same one leave a parent's last
+        // activity as it was, and its row drops out of the second write's patch.
+        std::thread::sleep(Duration::from_millis(2));
         let command = step["command"].as_str().unwrap().to_string();
         let args = step["args"].clone();
         let mut out = json!({ "command": command, "args": args.clone() });

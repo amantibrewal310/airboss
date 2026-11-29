@@ -541,20 +541,21 @@ fn reorder_moves_past_hidden_siblings_and_only_a_real_move_is_undoable() {
     );
 }
 
-/// Holds SQLite's write lock on `db` from another connection for `hold`, as a long write by
-/// `airboss mcp` would. Returns once the lock is taken.
+/// Takes SQLite's write lock on `db` from another connection, as a long write by
+/// `airboss mcp` would. It's held until the connection is dropped.
+fn take_write_lock(db: &std::path::Path) -> rusqlite::Connection {
+    let conn = rusqlite::Connection::open(db).unwrap();
+    conn.execute_batch("BEGIN IMMEDIATE").unwrap();
+    conn
+}
+
+/// …and releases it after `hold`.
 fn hold_write_lock(db: &std::path::Path, hold: Duration) -> std::thread::JoinHandle<()> {
-    let (taken, ready) = std::sync::mpsc::channel();
-    let db = db.to_path_buf();
-    let h = std::thread::spawn(move || {
-        let conn = rusqlite::Connection::open(&db).unwrap();
-        conn.execute_batch("BEGIN IMMEDIATE").unwrap();
-        taken.send(()).unwrap();
+    let conn = take_write_lock(db);
+    std::thread::spawn(move || {
         std::thread::sleep(hold);
         conn.execute_batch("COMMIT").unwrap();
-    });
-    ready.recv().unwrap();
-    h
+    })
 }
 
 fn on_file(name: &str) -> (TestApp, std::path::PathBuf) {
@@ -600,9 +601,10 @@ fn a_reject_that_still_fails_shows_a_toast_with_retry() {
     let x = proposal(&app, p, "x");
     app.sync_vm();
     tasks::reject_proposals(&app.state, M, vec![x], Some("not now".into())).unwrap();
-    let holder = hold_write_lock(&db, Duration::from_millis(4600));
+    // Held until every attempt has given up, however long a loaded machine takes over them.
+    let lock = take_write_lock(&db);
     app.state.write_rejects_now();
-    holder.join().unwrap();
+    drop(lock);
     assert_eq!(status(&app, x), Status::Proposed, "nothing was written");
     let toast = app
         .shell
