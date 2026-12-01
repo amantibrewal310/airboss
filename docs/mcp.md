@@ -33,7 +33,7 @@ That's acceptable for a single-user tool that runs only on your Mac: anything th
 
 Sent with the `initialize` result, naming the actor:
 
-> Airboss is the user's to-do list, and these tools report on the tasks you work on. You act as agent:t3/97b5…. When you start, find your task with list_tasks (`mine: true`, or your repos), or use the task id in your brief, and read it with get_task. Link this thread to it (link, kind t3_thread or claude_session, no ref). Report status changes with update_task as they happen, and link every PR you open. Propose new work with propose_tasks; don't create it. Don't widen your own task: ship your part so it's safe without a missing piece, and propose that piece, such as another repo's work, as a sibling that says what it blocks. Use import_plan only for a plan the user settled in plan-review.
+> Airboss is the user's to-do list, and these tools report on the tasks you work on. You act as agent:t3/97b5…. When you start, find your task with list_tasks (`mine: true`, or your repos), or use the task id in your brief, and read it with get_task. Link this thread to it (link, kind t3_thread or claude_session, no ref). Report status changes with update_task as they happen, and link every PR you open. Don't widen your own task: ship your part so it's safe without a missing piece, and propose that piece, such as another repo's work, as a sibling that says what it blocks. Use propose_tasks only for work like that, never for ideas, follow-ups or nice-to-haves, and don't create tasks. Use import_plan only for a plan the user settled in plan-review.
 
 ## What agents may do
 
@@ -138,7 +138,7 @@ Returns the link:
 
 ### `propose_tasks`
 
-> Propose 1 to 20 new tasks you spotted. They land next to your own task, under its parent (`place: "sibling"`, the default), or at top level with `place: "top"`; a `parent` you give wins over both. Each follows your own task: Airboss records that itself. Give each the ids it `blocks`, picked from what waits on your own task (get_task's `blocks`); they wait on it only once it's accepted. They arrive as proposed and wait for the user to accept or reject them, so don't start on one until it's accepted.
+> Propose 1 to 20 tasks that your task can't be finished without; not for ideas, improvements or follow-ups. They land next to your own task, under its parent (`place: "sibling"`, the default), or at top level with `place: "top"`; a `parent` you give wins over both. Each follows your own task: Airboss records that itself. Give each the ids it `blocks`, picked from what waits on your own task (get_task's `blocks`); they wait on it only once it's accepted. They arrive as proposed and wait for the user to accept or reject them, so don't start on one until it's accepted.
 
 | Argument | Type | Meaning |
 |---|---|---|

@@ -249,13 +249,13 @@ The TASK {nonce} block is task {id} as it stands in Airboss: its title and notes
 - A pull request with the change, linked to task {id}.   {with subtasks: "One pull request per subtask you do, each linked to its subtask."}
 - The checks you ran (tests, lint, types) pass, or you say which didn't and why.
 - If the right fix needs a decision from me, ask before you choose.
-- Your last reply ends with **Next on your side:** and what I need to do (review, merge, decide, answer), or "Nothing".
+- Your last reply ends with **Next on your side:** and only what I need to do to finish this task (review, merge, decide, answer), or "Nothing". No new ideas.
 
 ## Airboss
 - If `list_tasks` with `mine: true` doesn't show task {id}, `link` this thread to it (`kind: "{kind}"`).
 - Set task {id} to `doing` while you work, `in_review` once the PR is open, `blocked` with a reason if you're stuck. It finishes when the PR merges.
   {with subtasks, instead of the two lines above: report on each subtask, linking this thread to it and setting it to `doing` before starting it, and `in_review` once its PR is open; task {id}'s own status follows its subtasks}
-- Put new work you spot in `propose_tasks`.
+- Stay inside this task. Use `propose_tasks` only for work this task can't be finished without, and say why. Don't propose improvements, refactors or follow-ups.
 If the airboss tools aren't available, say so in your first reply and carry on.
 ```
 

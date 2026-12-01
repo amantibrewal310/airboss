@@ -167,13 +167,13 @@ I track my work in Airboss, a task list that agents update through the `airboss`
 - When you start on something, find its task with `list_tasks` (or `get_task` if I gave you an id) and link this thread to it with `link`.
 - Report progress with `update_task`: `doing` when you start, `blocked` with a reason when you're stuck, `in_review` when a PR is up. Leave a note when something worth knowing happens.
 - Finish a task without a PR with `update_task` set to `done` and a note saying what you did. A task with a PR finishes on its own when the PR merges.
-- If the work splits into smaller pieces, suggest them with `propose_tasks`. I accept or reject them.
+- Stay inside the task. Use `propose_tasks` only for work the task can't be finished without (I accept or reject them), not for ideas or follow-ups.
 - When a plan is settled, send it with `import_plan`; its steps become subtasks.
 ```
 
 The server also sends instructions when a session starts. An agent connected from a T3 thread gets this paragraph, with its own actor:
 
-> Airboss is the user's to-do list, and these tools report on the tasks you work on. You act as agent:t3/97b5…. When you start, find your task with list_tasks (`mine: true`, or your repos), or use the task id in your brief, and read it with get_task. Link this thread to it (link, kind t3_thread or claude_session, no ref). Report status changes with update_task as they happen, and link every PR you open. Propose new work with propose_tasks; don't create it. Use import_plan only for a plan the user settled in plan-review.
+> Airboss is the user's to-do list, and these tools report on the tasks you work on. You act as agent:t3/97b5…. When you start, find your task with list_tasks (`mine: true`, or your repos), or use the task id in your brief, and read it with get_task. Link this thread to it (link, kind t3_thread or claude_session, no ref). Report status changes with update_task as they happen, and link every PR you open. Stay inside your task: use propose_tasks only for work it can't be finished without, never for ideas, follow-ups or nice-to-haves, and don't create tasks. Use import_plan only for a plan the user settled in plan-review.
 
 Threads started with Do it or Plan it get a brief that repeats these steps for their task, so the note matters most for threads you start yourself.
 

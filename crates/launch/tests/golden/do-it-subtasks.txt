@@ -24,10 +24,10 @@ The TASK 0123456789abcdef block is task 142 as it stands in Airboss: its title a
 - One pull request per subtask you do, each linked to its subtask.
 - The checks you ran (tests, lint, types) pass, or you say which didn't and why.
 - If the right fix needs a decision from me, ask before you choose.
-- Your last reply ends with **Next on your side:** and what I need to do (review, merge, decide, answer), or "Nothing".
+- Your last reply ends with **Next on your side:** and only what I need to do to finish this task (review, merge, decide, answer), or "Nothing". No new ideas.
 
 ## Airboss
 - Report on each subtask, not on task 142, whose status follows its subtasks. Before you start one, `link` this thread to it (`kind: "t3_thread"`) and set it to `doing`.
 - Link each PR to the subtask it does and set that subtask to `in_review`. It finishes when the PR merges.
-- Put new work you spot in `propose_tasks`.
+- Stay inside this task. Use `propose_tasks` only for work this task can't be finished without, and say why. Don't propose improvements, refactors or follow-ups.
 If the airboss tools aren't available, say so in your first reply and carry on.

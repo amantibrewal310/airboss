@@ -83,7 +83,7 @@ const SIBLINGS: &str = "\
 ";
 
 /// How every brief asks the agent to end a turn, so the app can show what's left for me.
-const NEXT: &str = "Your last reply ends with **Next on your side:** and what I need to do (review, merge, decide, answer), or \"Nothing\".";
+const NEXT: &str = "Your last reply ends with **Next on your side:** and only what I need to do to finish this task (review, merge, decide, answer), or \"Nothing\". No new ideas.";
 
 const DONE_PR: &str = "- A pull request with the change, linked to task {id}.\n";
 
@@ -111,7 +111,7 @@ const REPORT_RESEARCH: &str = "\
 {tail}";
 
 const REPORT_TAIL: &str = "\
-- Put new work you spot in `propose_tasks`.
+- Stay inside this task. Use `propose_tasks` only for work this task can't be finished without, and say why. Don't propose improvements, refactors or follow-ups.
 If the airboss tools aren't available, say so in your first reply and carry on.
 ";
 
