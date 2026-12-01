@@ -26,3 +26,11 @@ lto = "fat"
 codegen-units = 1
 strip = true
 panic = "unwind"
+
+# Keep target/ small: backtraces keep file and line numbers, but no full debug info, and none
+# at all for dependencies.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
